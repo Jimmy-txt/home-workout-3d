@@ -30,3 +30,59 @@ button, a, label, select { touch-action: manipulation; }
 .how-many b { font-size: 1.375rem; text-align: center; font-variant-numeric: tabular-nums; }
 .how-many .button { margin: 0; padding: 0; border-color: var(--mark-ink); background: #fff; color: var(--mark-ink); font-size: 1.375rem; font-weight: 700; line-height: 1; touch-action: manipulation; }
 .how-many .button:disabled { border-color: var(--line); color: var(--quiet); }
+/* 身體照片 */
+.calendar .pictured { width: 9px; height: 7px; border-radius: 2px; background: var(--mark-ink); }
+.calendar td .pictured { position: absolute; top: 4px; left: 4px; }
+.calendar .met .pictured { background: #fff; }
+.body-shots .button { margin-left: auto; flex: none; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: .375rem 0 .5rem; }
+.shots button { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .875rem; text-align: center; }
+.shots img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; background: var(--line); }
+dialog.shoot { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) 0 calc(.75rem + env(safe-area-inset-bottom)); border: 0; background: #1d2a30; color: #fff; }
+dialog.shoot[open] { display: flex; flex-direction: column; gap: .5rem; }
+.shoot > header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 1rem; }
+.shoot h2 { margin: 0; font-size: 1.125rem; }
+.shoot > header .button { border-color: #ffffff66; background: none; color: #fff; }
+.shoot .poses { display: flex; gap: .375rem; padding: 0 1rem; }
+.shoot .poses p { margin: 0; font-weight: 700; }
+.shoot .poses .toggle { flex: 1; min-width: 0; padding: 0 .25rem; border-color: #ffffff66; background: none; color: #fff; }
+.shoot .poses .toggle[aria-pressed=true] { border-color: #fff; background: #fff; color: #1d2a30; font-weight: 700; }
+.shoot .poses .toggle:disabled { opacity: .45; }
+.stage { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
+.frame { position: relative; width: min(100cqw, 75cqh); aspect-ratio: 3 / 4; overflow: hidden; background: #000; }
+.frame video, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.frame [hidden] { display: none !important; }
+.frame.mirror video { transform: scaleX(-1); }
+.frame.mirror .ghost { transform: scaleX(-1); }
+.frame .ghost { opacity: .35; pointer-events: none; }
+.frame:is([data-turn="90"], [data-turn="270"]) video { inset: auto; left: 50%; top: 50%; width: 133.334%; height: 75%; }
+.frame[data-turn="90"] video { transform: translate(-50%, -50%) rotate(90deg); }
+.frame[data-turn="180"] video { transform: rotate(180deg); }
+.frame[data-turn="270"] video { transform: translate(-50%, -50%) rotate(270deg); }
+.frame.mirror[data-turn="90"] video { transform: translate(-50%, -50%) scaleX(-1) rotate(90deg); }
+.frame.mirror[data-turn="180"] video { transform: scaleX(-1) rotate(180deg); }
+.frame.mirror[data-turn="270"] video { transform: translate(-50%, -50%) scaleX(-1) rotate(270deg); }
+.frame .count { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #fff; font-size: 45cqmin; font-weight: 800; line-height: 1; text-shadow: 0 0 24px #000a; pointer-events: none; }
+.frame .no-camera { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: .75rem; padding: 1.25rem; text-align: center; }
+.frame .no-camera p { margin: 0; }
+.frame.flash::after { content: ""; position: absolute; inset: 0; background: #fff; animation: .25s ease-out both photo-flash; }
+@keyframes photo-flash { to { opacity: 0; } }
+.shoot .how { margin: 0; padding: 0 1rem; font-size: .9375rem; line-height: 1.5; }
+.shoot .tools { display: flex; justify-content: center; gap: .25rem .5rem; padding: 0 1rem; flex-wrap: wrap; }
+.shoot .tool { min-height: 40px; padding: 0 .75rem; border: 1px solid #ffffff66; border-radius: 20px; background: none; color: #fff; font-size: .875rem; }
+.shoot .tool:disabled { opacity: .45; }
+.shoot .shutter { display: flex; gap: .5rem; padding: 0 1rem; }
+.shoot .shutter .button { flex: 1; min-height: 52px; }
+.shoot .shutter .button.main { flex: 1.4; border-color: #fff; background: var(--mark-ink); }
+.shoot .shutter .button:disabled { border-color: #ffffff44; background: #ffffff1f; color: #ffffffa6; }
+.look-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .75rem; overflow: auto; }
+.pair { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; align-content: center; }
+.pair.one { grid-template-columns: minmax(0, 34rem); justify-content: center; }
+.pair figure { margin: 0; min-width: 0; text-align: center; }
+.pair button { display: block; width: 100%; padding: 0; border: 0; background: none; color: #fff; }
+.pair img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: #000; }
+.pair.one img { max-height: 62dvh; }
+.pair figcaption { margin-top: .25rem; font-size: .9375rem; font-weight: 700; }
+.look .against { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: 0; padding: 0 1rem; }
+.look .against select { min-height: 44px; padding: 0 .75rem; border: 1px solid #ffffff66; border-radius: 8px; background: #fff; color: #1d2a30; font: inherit; }
+@media (prefers-reduced-motion: reduce) { .frame.flash::after { animation: none; opacity: 0; } }

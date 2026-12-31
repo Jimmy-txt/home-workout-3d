@@ -2,6 +2,8 @@
 <html lang="zh-Hant-TW">
   <head>
     <meta charset="utf-8" />
+    <!-- 瀏覽器只准這個網頁連自己的網址，紀錄和照片不可能從這裡傳到別的地方。 -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob: data:; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'" />
     <title>居家重訓</title>
     <meta name="description" content="居家重訓的 3D 教學和訓練紀錄，沒有網路也能用。" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -18,8 +20,9 @@
     <link rel="apple-touch-startup-image" href="icons/start-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <style>html { background: #e6eaeb; }</style>
     <script src="assets/local-f8041455.js"></script>
-    <script type="module" src="assets/app-1e52d281.js"></script>
-    <link rel="stylesheet" href="assets/app-29840074.css" />
+    <script src="assets/photos-ccabf1f2.js"></script>
+    <script type="module" src="assets/app-46a5b98f.js"></script>
+    <link rel="stylesheet" href="assets/app-775955b3.css" />
   </head>
   <body>
     <div id="app"></div>
