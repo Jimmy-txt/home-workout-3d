@@ -1,12 +1,12 @@
 // 第一次打開時把所有檔案存下來，之後先用存下來的，沒有網路也能開。
-const VERSION = 'c35bf0ffa4';
+const VERSION = 'e288f0c8e3';
 const CACHE = `home-workout-${VERSION}`;
 const FILES = [
   "./",
   "manifest.webmanifest",
-  "assets/local-8b7e71b6.js",
-  "assets/app-07632af3.js",
-  "assets/app-5f377c16.css",
+  "assets/local-6cdbd824.js",
+  "assets/app-a5e6094d.js",
+  "assets/app-143afdd9.css",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",

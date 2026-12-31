@@ -12,3 +12,12 @@ button, a, label, select { touch-action: manipulation; }
 .local-guide li + li { margin-top: .375rem; }
 .local-guide p { margin: .75rem 0 1rem; color: #52626a; font-size: .9375rem; }
 .local-guide button { width: 100%; min-height: 48px; border: 1px solid #00687a; border-radius: 8px; background: #fff; color: #00687a; font-weight: 700; }
+/* iOS 26 起，主畫面的 app 最上面會蓋一層模糊。最上面那條要是固定住、不透明、滿版的，系統才會改用它的顏色，不再蓋模糊。
+   所以它不能改回一般排版，也不能加 backdrop-filter。index.html 的 status-bar-style 也不能改成 black-translucent。 */
+.top { position: fixed; z-index: 5; inset: 0 0 auto; }
+#app { padding-top: calc(48px + env(safe-area-inset-top)); }
+/* 返回鍵疊在說明的左下角，捲動時一直都在。 */
+.go-back { z-index: 2; grid-area: info; place-self: end start; display: flex; align-items: center; gap: .5rem; min-height: 48px; margin: 0 0 calc(.75rem + env(safe-area-inset-bottom)) 1rem; padding: 0 1.25rem 0 1rem; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 700; box-shadow: 0 4px 16px #1d2a3052; }
+.go-back::before { content: ""; width: .625rem; height: .625rem; border: solid; border-width: 0 0 2.5px 2.5px; rotate: 45deg; }
+.go-back:active { background: var(--mark-ink); }
+.move .info { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }

@@ -165,6 +165,45 @@
   // 請瀏覽器不要自動清掉紀錄。
   navigator.storage?.persist?.().catch(() => {});
 
+  // ---------- 從動作示範返回 ----------
+  // 全螢幕的 app 沒有瀏覽器的上一頁，所以示範頁自己放一顆返回鍵，回到點進來的那一頁，停在原本的位置。
+  // 這段比程式本體早執行，所以換頁時會先跑到這裡，這時候畫面還是舊的那一頁。
+  const isMove = (page) => /^#\/?move[-/]/.test(page);
+  const chosenDay = () => document.querySelector('main [id^=day-][aria-pressed=true]');
+  const scrollers = () => [...document.querySelectorAll('main, main .info')];
+  let page = location.hash;
+  let depth = history.state?.depth ?? 0; // 這一頁前面還有幾頁是在 app 裡面走過來的
+  let origin = null; // 從哪一頁點進示範
+  const trail = window.trail = {
+    muscle: null, // 解剖圖上選的那一塊，由解剖圖自己寫進來
+    returning: false,
+    back() { if (depth) history.back(); else location.replace('#moves'); },
+  };
+  addEventListener('hashchange', () => {
+    const last = page;
+    page = location.hash;
+    if (history.state?.depth === undefined) history.replaceState({ depth: ++depth }, '');
+    else depth = history.state.depth;
+    if (isMove(page) && !isMove(last)) origin = { page: last, day: chosenDay()?.id, tops: scrollers().map((s) => s.scrollTop) };
+    trail.returning = isMove(last) && origin?.page === page;
+    if (trail.returning) setTimeout(putBack, 0, origin);
+  });
+  // 紀錄要一點時間才讀得出來，所以等內容出現、夠長了，再捲回去。手指一碰就不再動它。
+  function putBack({ page: to, day, tops }) {
+    const until = Date.now() + 3000;
+    let stop = false;
+    const touched = () => { stop = true; };
+    for (const type of ['pointerdown', 'wheel', 'keydown']) addEventListener(type, touched, { once: true, capture: true });
+    (function step() {
+      if (stop || location.hash !== to || Date.now() > until) return;
+      const button = day && document.getElementById(day);
+      if (button && button !== chosenDay()) button.click();
+      const now = scrollers();
+      tops.forEach((top, i) => { if (now[i]) now[i].scrollTop = top; });
+      if ((day && !button) || tops.some((top, i) => Math.abs((now[i]?.scrollTop ?? 0) - top) > 1)) setTimeout(step, 50);
+    })();
+  }
+
   // ---------- 像 app 一點 ----------
   if (isIOS) {
     // 點小字的選單時，iPhone 會自動放大整個畫面；這樣寫就不會，兩指放大還是可以用。
