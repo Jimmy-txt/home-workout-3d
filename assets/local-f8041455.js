@@ -178,7 +178,23 @@
     muscle: null, // 解剖圖上選的那一塊，由解剖圖自己寫進來
     returning: false,
     back() { if (depth) history.back(); else location.replace('#moves'); },
+    // 還沒按開始以前先選的組數，看完示範回來還在；關掉 app 或隔天就重來。
+    want(day) { return wants[`${new Date().toDateString()} ${day}`] ??= {}; },
+    // 自己的課表裡，沒有 pair 記號的兩個動作一組，是以前從內建課表抄來的，拆開來一個一個做。
+    unpair: (settings) => (settings.plan ? { ...settings, plan: { ...settings.plan, days: Object.fromEntries(Object.entries(settings.plan.days).map(([id, day]) => [id, {
+      ...day, blocks: day.blocks.flatMap((b) => (b.moves.length > 1 && !b.pair ? b.moves.map((move) => ({ moves: [move], restSec: b.restSec })) : [b])),
+    }])) } } : settings),
+    toast: (text) => toast(text, 2500, 'local-toast high'),
+    // 手指還按著的時候先不要重畫，不然那一下會不見。
+    whenFree(work) { if (pressed) waiting.push(work); else work(); },
   };
+  const wants = {};
+  let pressed = false;
+  const waiting = [];
+  addEventListener('pointerdown', () => { pressed = true; }, true);
+  for (const type of ['pointerup', 'pointercancel']) {
+    addEventListener(type, () => setTimeout(() => { pressed = false; waiting.splice(0).forEach((work) => work()); }, 60), true);
+  }
   addEventListener('hashchange', () => {
     const last = page;
     page = location.hash;
@@ -220,10 +236,10 @@
     node.append(...kids);
     return node;
   };
-  function toast(text) {
-    const node = el('p', { className: 'local-toast', role: 'status' }, text);
+  function toast(text, ms = 5000, className = 'local-toast') {
+    const node = el('p', { className, role: 'status' }, text);
     document.body.append(node);
-    setTimeout(() => node.remove(), 5000);
+    setTimeout(() => node.remove(), ms);
   }
 
   // 在 iPhone 的 Safari 打開（還不是主畫面的 app）：告訴他怎麼放到主畫面。
