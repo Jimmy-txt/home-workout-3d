@@ -184,12 +184,12 @@
     page = location.hash;
     if (history.state?.depth === undefined) history.replaceState({ depth: ++depth }, '');
     else depth = history.state.depth;
-    if (isMove(page) && !isMove(last)) origin = { page: last, day: chosenDay()?.id, tops: scrollers().map((s) => s.scrollTop) };
+    if (isMove(page) && !isMove(last)) origin = { page: last, day: chosenDay()?.id, folds: [...document.querySelectorAll('main details[open][id]')].map((d) => d.id), tops: scrollers().map((s) => s.scrollTop) };
     trail.returning = isMove(last) && origin?.page === page;
     if (trail.returning) setTimeout(putBack, 0, origin);
   });
   // 紀錄要一點時間才讀得出來，所以等內容出現、夠長了，再捲回去。手指一碰就不再動它。
-  function putBack({ page: to, day, tops }) {
+  function putBack({ page: to, day, folds, tops }) {
     const until = Date.now() + 3000;
     let stop = false;
     const touched = () => { stop = true; };
@@ -198,9 +198,10 @@
       if (stop || location.hash !== to || Date.now() > until) return;
       const button = day && document.getElementById(day);
       if (button && button !== chosenDay()) button.click();
+      folds = folds.filter((id) => { const fold = document.getElementById(id); if (fold) fold.open = true; return !fold; });
       const now = scrollers();
       tops.forEach((top, i) => { if (now[i]) now[i].scrollTop = top; });
-      if ((day && !button) || tops.some((top, i) => Math.abs((now[i]?.scrollTop ?? 0) - top) > 1)) setTimeout(step, 50);
+      if ((day && !button) || folds.length || tops.some((top, i) => Math.abs((now[i]?.scrollTop ?? 0) - top) > 1)) setTimeout(step, 50);
     })();
   }
 
