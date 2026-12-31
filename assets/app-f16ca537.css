@@ -17,9 +17,10 @@ button, a, label, select { touch-action: manipulation; }
 .top { position: fixed; z-index: 5; inset: 0 0 auto; }
 #app { padding-top: calc(48px + env(safe-area-inset-top)); }
 /* 示範頁的返回鍵和動作名稱同一排，說明往下捲時這排留著，不會蓋住字。 */
-.move-head { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; gap: .875rem; margin: -.75rem -1rem .5rem; padding: .5rem 1rem; border-bottom: 1px solid var(--line); background: var(--panel); }
+.move .info { padding-top: 0; }
+.move-head { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; gap: .875rem; margin: 0 -1rem .5rem; padding: .5rem 1rem; border-bottom: 1px solid var(--line); background: var(--panel); }
 .move-head h2 { padding-right: 0; }
 .go-back { flex: none; display: flex; align-items: center; gap: .5rem; min-height: 48px; padding: 0 1.125rem 0 .875rem; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 700; }
 .go-back::before { content: ""; width: .625rem; height: .625rem; margin-left: .25rem; border: solid; border-width: 0 0 2.5px 2.5px; rotate: 45deg; }
 .go-back:active { background: var(--mark-ink); }
-@media (width >= 800px) { .move-head { margin: -1.25rem -1.25rem .75rem; padding: .75rem 1.25rem; } }
+@media (width >= 800px) { .move-head { margin: 0 -1.25rem .75rem; padding: .75rem 1.25rem; } }
