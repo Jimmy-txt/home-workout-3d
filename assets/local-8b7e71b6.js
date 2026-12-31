@@ -205,7 +205,7 @@
   }
 
   addEventListener('DOMContentLoaded', () => {
-    if (isIOS && !isApp) guide();
+    if ((isIOS && !isApp) || location.search === '?guide') guide(); // 網址加 ?guide 可以在電腦上看這張說明
     const sw = navigator.serviceWorker;
     if (!sw) return;
     const first = !sw.controller;
