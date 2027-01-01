@@ -1,4 +1,4 @@
-// 身體變化的照片：正面、側面、左手臂、右手臂。
+// 身體變化的照片：正面、左側、右側、左手臂、右手臂。
 // 照片只放在這台裝置自己的資料庫（跟訓練紀錄分開放，存壞了也不會影響紀錄），這個檔案裡沒有任何上傳的程式。
 // 要離開手機只有一條路：自己存備份，而且當下選了「放照片」。
 (() => {
@@ -10,12 +10,20 @@
   const LATER = 3; // 按「先不拍」以後，過幾天再提醒
   const FULL = [1080, 1440];
   const THUMB = [270, 360];
+  const WAITS = [5, 10]; // 倒數幾秒：平常 5 秒，來不及可以換成 10 秒
   const POSES = [
-    { id: 'front', name: '正面', wait: 10, how: '手機直直靠在桌上或架子上，大約肚子的高度。按下去再往後退，頭到膝蓋都進畫面。' },
-    { id: 'side', name: '側面', wait: 10, how: '手機不要動，身體轉 90 度。每次都轉同一邊，手不要擋到肚子。' },
-    { id: 'left-arm', name: '左手臂', wait: 3, how: '右手拿手機，左手臂抬到旁邊，手肘彎起來用力。' },
-    { id: 'right-arm', name: '右手臂', wait: 3, how: '左手拿手機，右手臂抬到旁邊，手肘彎起來用力。' },
+    { id: 'front', name: '正面', how: '手機直直靠在桌上或架子上，大約肚子的高度。按下去再往後退，頭到膝蓋都進畫面。' },
+    { id: 'left-side', name: '左側', how: '手機不要動。面對手機往右轉 90 度，讓身體左邊對著手機，手不要擋到肚子。' },
+    { id: 'right-side', name: '右側', how: '手機不要動。面對手機往左轉 90 度，讓身體右邊對著手機，手不要擋到肚子。' },
+    { id: 'left-arm', name: '左手臂', how: '右手拿手機，左手臂抬到旁邊，手肘彎起來用力。' },
+    { id: 'right-arm', name: '右手臂', how: '左手拿手機，右手臂抬到旁邊，手肘彎起來用力。' },
   ];
+  // 第一版的側面只有一張，沒有記是哪一邊。照片原封不動留著，照樣看得到、刪得掉、能備份，只是不再拍新的。
+  const OLD_SIDE = { id: 'side', name: '側面' };
+  const SIDES = ['left-side', 'right-side'];
+  const ALL = [POSES[0], OLD_SIDE, ...POSES.slice(1)];
+  const COMPARE = { side: SIDES, 'left-side': ['side'], 'right-side': ['side'] }; // 也可以拿來比的
+  const MANY = ['', '一', '兩', '三', '四', '五', '六'];
 
   const pad = (n) => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -23,7 +31,7 @@
   const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(dayNumber(v));
   const short = (date) => { const [y, m, d] = date.split('-').map(Number); return `${y === new Date().getFullYear() ? '' : `${y}/`}${m}/${d}`; };
   const keyOf = (date, pose) => `${date}/${pose}`;
-  const poseOf = (id) => POSES.find((p) => p.id === id);
+  const poseOf = (id) => ALL.find((p) => p.id === id);
   const megabytes = (bytes) => `${Math.max(0.1, bytes / 1048576).toFixed(1)} MB`;
   const remember = (name, value) => { try { localStorage.setItem(name, value); } catch { /* 記不住就用預設的 */ } };
   const recall = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
@@ -111,8 +119,12 @@
     index.delete(key);
   }
 
-  const shotsOn = (date) => POSES.filter((p) => index.has(keyOf(date, p.id)));
-  const missingOn = (date) => POSES.filter((p) => !index.has(keyOf(date, p.id)));
+  const shotsOn = (date) => ALL.filter((p) => index.has(keyOf(date, p.id)));
+  function missingOn(date) {
+    const missing = POSES.filter((p) => !index.has(keyOf(date, p.id)));
+    const oldSet = date !== today() && index.has(keyOf(date, 'side')) && !SIDES.some((id) => index.has(keyOf(date, id)));
+    return oldSet ? missing.filter((p) => !SIDES.includes(p.id)) : missing; // 以前那一組本來就是四張，不算少拍
+  }
   const datesOf = (pose) => [...index.values()].filter((s) => !pose || s.pose === pose).map((s) => s.date).filter((d, i, all) => all.indexOf(d) === i).sort();
   const totalBytes = () => [...index.values()].reduce((sum, s) => sum + s.bytes, 0);
 
@@ -201,8 +213,9 @@
       el('header', {}, el('h2', {}, '身體照片'), button('關掉', () => box.close(), { className: 'small' })),
       chips, el('div', { className: 'stage' }, frame), how, tools, main, picker, said);
 
-    const waitKey = () => `photo-wait-${pose.id}`;
-    const waitFor = () => ([3, 10].includes(Number(recall(waitKey()))) ? Number(recall(waitKey())) : pose.wait);
+    const waitKey = () => `photo-count-${pose.id}`; // 換了名字，第一版選過的 3 秒、10 秒就不再用
+    const waitFor = () => WAITS.find((n) => String(n) === recall(waitKey())) ?? WAITS[0];
+    const otherWait = () => WAITS.find((n) => n !== waitFor());
     const turnKey = () => `photo-turn-${facing}`;
     const turn = () => (Number(recall(turnKey())) || 0) % 360;
 
@@ -397,7 +410,7 @@
       ghost.hidden = !ghostUrl || !ghostOn || !note.hidden;
       chips.replaceChildren(...(poses.length > 1 ? poses.map((p) => el('button', {
         type: 'button', className: 'toggle', 'aria-pressed': String(p === pose), disabled: busy || !!counting, onclick: () => { if (p !== pose) go(p); },
-      }, `${index.has(keyOf(date, p.id)) ? '✓ ' : ''}${p.name}`)) : [el('p', {}, `${short(date)} ${pose.name}`)]));
+      }, `${index.has(keyOf(date, p.id)) ? '✓' : ''}${p.name}`)) : [el('p', {}, `${short(date)} ${pose.name}`)]));
       how.textContent = taken ? (ghostUrl ? '跟上次的影子對一下，姿勢差不多就可以。' : '看一下清不清楚，有沒有拍完整。') : pose.how;
       const tool = (text, onclick, label) => el('button', { type: 'button', className: 'tool', onclick, 'aria-label': label, disabled: busy || !!counting }, text);
       const shadow = ghostUrl && note.hidden ? tool(`影子：${ghostOn ? '開' : '關'}`, () => { ghostOn = !ghostOn; remember('photo-ghost', ghostOn ? 'on' : 'off'); paint(); }, `上次的影子，現在${ghostOn ? '開著' : '關著'}`) : null;
@@ -407,7 +420,7 @@
         return;
       }
       tools.replaceChildren(...(ready ? [
-        tool(`倒數 ${waitFor()} 秒`, () => { remember(waitKey(), String(waitFor() === 3 ? 10 : 3)); paint(); }, `倒數 ${waitFor()} 秒，按一下換成 ${waitFor() === 3 ? 10 : 3} 秒`),
+        tool(`倒數 ${waitFor()} 秒`, () => { remember(waitKey(), String(otherWait())); paint(); }, `倒數 ${waitFor()} 秒，按一下換成 ${otherWait()} 秒`),
         tool('換鏡頭', () => { facing = facing === 'user' ? 'environment' : 'user'; remember('photo-camera', facing); start(); }, '換前後鏡頭'),
         shadow,
         tool('畫面歪了', () => { remember(turnKey(), String((turn() + 90) % 360)); paint(); }, '畫面歪了，轉 90 度'),
@@ -457,30 +470,43 @@
     async function paint() {
       const mine = ++turnOf;
       const { id, name } = poseOf(pose);
-      const here = index.has(keyOf(date, id));
-      const others = datesOf(id).filter((d) => d !== date);
-      if (!others.includes(other)) other = others.filter((d) => d < date).at(-1) ?? others.at(-1);
-      const dates = [here ? date : null, other].filter(Boolean).sort();
-      const pictures = await Promise.all(dates.map((d) => read('full', keyOf(d, id)).catch((e) => { console.warn(e); return null; })));
+      const here = { key: keyOf(date, id), date, pose: id };
+      const same = [id, ...(COMPARE[id] ?? [])];
+      const others = same.flatMap((p) => datesOf(p).filter((d) => d !== date).map((d) => ({ key: keyOf(d, p), date: d, pose: p })))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      // 先找同一個姿勢、比較早的那一張；沒有才拿沒分左右的那一張。
+      const best = (list) => list.filter((o) => o.pose === id).at(-1) ?? list.filter((o) => o.pose === same[1]).at(-1) ?? list.at(-1);
+      const against = others.find((o) => o.key === other) ?? best(others.filter((o) => o.date < date)) ?? best(others);
+      other = against?.key;
+      const shots = [index.has(here.key) ? here : null, against].filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
+      const pictures = await Promise.all(shots.map((o) => read('full', o.key).catch((e) => { console.warn(e); return null; })));
       if (mine !== turnOf || !box.isConnected) return;
       release();
-      if (!dates.includes(big)) big = null;
-      const pair = el('div', { className: `pair${dates.length > 1 && !big ? '' : ' one'}` }, ...dates.map((d, i) => {
-        if (big && big !== d) return null;
+      if (!shots.some((o) => o.key === big)) big = null;
+      const nameIf = (o) => (o.pose === id ? '' : ` 的${poseOf(o.pose).name}`);
+      const pair = el('div', { className: `pair${shots.length > 1 && !big ? '' : ' one'}` }, ...shots.map((o, i) => {
+        if (big && big !== o.key) return null;
         const url = pictures[i] ? blobUrl(pictures[i]) : '';
         if (url) made.push(url);
-        const label = `${short(d)}${d === date ? '（這天）' : ''}`;
-        return el('figure', {}, el('button', { type: 'button', 'aria-label': `${label}${name}，${big ? '縮小' : '放大'}`, disabled: dates.length < 2, onclick: () => { big = big ? null : d; paint(); } },
-          url ? el('img', { src: url, alt: `${label}的${name}` }) : el('p', {}, '這張讀不出來')), el('figcaption', {}, label));
+        const label = `${short(o.date)}${nameIf(o)}${o === here ? '（這天）' : ''}`;
+        const full = `${short(o.date)} 的${poseOf(o.pose).name}`;
+        return el('figure', {}, el('button', { type: 'button', 'aria-label': `${full}，${big ? '縮小' : '放大'}`, disabled: shots.length < 2, onclick: () => { big = big ? null : o.key; paint(); } },
+          url ? el('img', { src: url, alt: full }) : el('p', {}, '這張讀不出來')), el('figcaption', {}, label));
       }));
       const select = el('select', { id: 'compare-with', onchange: () => { other = select.value; big = null; paint(); } },
-        ...[...others].reverse().map((d) => el('option', { value: d, selected: d === other }, `${short(d)}${d === others[0] ? '（最早）' : ''}`)));
+        ...[...others].reverse().map((o) => el('option', { value: o.key, selected: o.key === other }, `${short(o.date)}${nameIf(o)}${o === others[0] ? '（最早）' : ''}`)));
+      let hint = others.length ? '' : `再拍一次${name}，這裡就會並排比。`;
+      if (id === 'side' && !against) hint = '這張側面是還沒分左右的時候拍的。以後拍了左側或右側，這裡可以並排比。';
+      else if (against && (id === 'side') !== (against.pose === 'side')) hint = `${short(id === 'side' ? date : against.date)} 的側面那時候還沒分左右。方向不一樣的話，換另一側來比。`;
+      const sidesLeft = POSES.filter((p) => SIDES.includes(p.id) && !index.has(keyOf(date, p.id)));
+      const again = (text, poses) => button(text, () => { box.close(); shoot({ date, poses, live: date === today(), done }); });
       body.replaceChildren(...[
-        el('div', { className: 'poses', role: 'group', 'aria-label': '看哪一張' }, ...POSES.map((p) => el('button', { type: 'button', className: 'toggle', 'aria-pressed': String(p.id === id), disabled: !index.has(keyOf(date, p.id)), onclick: () => { pose = p.id; big = null; paint(); } }, p.name))),
+        el('div', { className: 'poses', role: 'group', 'aria-label': '看哪一張' }, ...ALL.filter((p) => p !== OLD_SIDE || index.has(keyOf(date, p.id))).map((p) => el('button', { type: 'button', className: 'toggle', 'aria-pressed': String(p.id === id), disabled: !index.has(keyOf(date, p.id)), onclick: () => { pose = p.id; big = null; paint(); } }, p.name))),
         pair,
-        others.length ? el('p', { className: 'against' }, el('label', { htmlFor: 'compare-with' }, '跟哪一天比'), select) : el('p', { className: 'how' }, `再拍一次${name}，這裡就會並排比。`),
+        others.length ? el('p', { className: 'against' }, el('label', { htmlFor: 'compare-with' }, '跟哪一天比'), select) : null,
+        hint ? el('p', { className: 'how' }, hint) : null,
         el('div', { className: 'shutter' },
-          button(date === today() ? '重拍這張' : '換一張', () => { box.close(); shoot({ date, poses: [poseOf(id)], live: date === today(), done }); }),
+          id !== 'side' ? again(date === today() ? '重拍這張' : '換一張', [poseOf(id)]) : date === today() && sidesLeft.length ? again(`拍${sidesLeft.map((p) => p.name).join('和')}`, sidesLeft) : null,
           button('刪掉這張', async () => {
             if (await ask('要刪掉這張照片嗎？', [`${short(date)} 的${name}。刪掉以後救不回來，其他照片和紀錄都不會動。`], [['留著', '', ''], ['刪掉', 'yes', 'danger']]) !== 'yes') return;
             try { await remove(date, id); } catch (e) { console.warn(e); await tell('沒有刪掉', '再試一次。'); return; }
@@ -490,7 +516,7 @@
             pose = left.id;
             paint();
           }, { className: 'danger-line' })),
-      ]);
+      ].filter(Boolean));
     }
     const shut = () => box.close();
     closeOpen = shut;
@@ -521,9 +547,9 @@
     const missing = missingOn(date);
     return el('div', { className: 'body-shots' },
       el('p', { className: 'goal-line' }, el('b', {}, '照片'),
-        el('span', {}, have.length ? (missing.length ? `拍了 ${have.length} 張，${isToday ? '還沒' : '沒'}拍${missing.map((p) => p.name).join('、')}` : '四張都有') : '今天還沒拍'),
+        el('span', {}, have.length ? (missing.length ? `拍了 ${have.length} 張，${isToday ? '還沒' : '沒'}拍${missing.map((p) => p.name).join('、')}` : `${MANY[have.length]}張都有`) : '今天還沒拍'),
         isToday && missing.length ? button(have.length ? '接著拍' : '拍照', () => shoot({ date, poses: have.length ? missing : POSES, done: redraw }), { className: 'small', id: 'shots-take' }) : null),
-      have.length ? el('div', { className: 'shots' }, ...have.map((p) => el('button', { type: 'button', id: `shot-${p.id}`, 'aria-label': `看${p.name}，可以跟以前比`, onclick: () => look({ date, pose: p.id, done: redraw }) }, thumb(date, p.id), el('span', {}, p.name)))) : null);
+      have.length ? el('div', { className: `shots${have.length > 4 ? ' five' : ''}` }, ...have.map((p) => el('button', { type: 'button', id: `shot-${p.id}`, 'aria-label': `看${p.name}，可以跟以前比`, onclick: () => look({ date, pose: p.id, done: redraw }) }, thumb(date, p.id), el('span', {}, p.name)))) : null);
   }
   function nudge(redraw) {
     if (broken) return null;
@@ -535,7 +561,7 @@
     if (have.length) return missing.length ? card(`今天拍了 ${have.length} 張，還沒拍${missing.map((p) => p.name).join('、')}。少拍也沒關係，拍好的都存著。`, '接著拍', missing) : null;
     const later = recall('photo-later');
     if (isDate(later) && dayNumber(now) - dayNumber(later) < LATER && later <= now) return null;
-    if (!last) return card('體重看不出來的變化，照片看得出來。正面、側面、左右手臂各一張，兩週拍一次，只存在這台手機裡。', '拍第一組', POSES);
+    if (!last) return card('體重看不出來的變化，照片看得出來。正面、左側、右側、左手臂、右手臂，一組五張，兩週拍一次，只存在這台手機裡。', '拍第一組', POSES);
     const days = dayNumber(now) - dayNumber(last);
     return days >= EVERY ? card(`上次拍是 ${short(last)}，${days === EVERY ? '剛好兩週' : `過了 ${days} 天`}。拍的時候會疊上次的影子，姿勢比較好對。`, '拍今天的照片', POSES) : null;
   }

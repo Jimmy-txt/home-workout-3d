@@ -36,6 +36,7 @@ button, a, label, select { touch-action: manipulation; }
 .calendar .met .pictured { background: #fff; }
 .body-shots .button { margin-left: auto; flex: none; }
 .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: .375rem 0 .5rem; }
+.shots.five { grid-template-columns: repeat(5, 1fr); gap: .375rem; }
 .shots button { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .875rem; text-align: center; }
 .shots img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; background: var(--line); }
 dialog.shoot { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) 0 calc(.75rem + env(safe-area-inset-bottom)); border: 0; background: #1d2a30; color: #fff; }
@@ -43,9 +44,9 @@ dialog.shoot[open] { display: flex; flex-direction: column; gap: .5rem; }
 .shoot > header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 1rem; }
 .shoot h2 { margin: 0; font-size: 1.125rem; }
 .shoot > header .button { border-color: #ffffff66; background: none; color: #fff; }
-.shoot .poses { display: flex; gap: .375rem; padding: 0 1rem; }
+.shoot .poses { display: flex; gap: .25rem; padding: 0 1rem; }
 .shoot .poses p { margin: 0; font-weight: 700; }
-.shoot .poses .toggle { flex: 1; min-width: 0; padding: 0 .25rem; border-color: #ffffff66; background: none; color: #fff; }
+.shoot .poses .toggle { flex: 1 1 auto; min-width: 0; padding: 0 .125rem; font-size: .9375rem; white-space: nowrap; border-color: #ffffff66; background: none; color: #fff; }
 .shoot .poses .toggle[aria-pressed=true] { border-color: #fff; background: #fff; color: #1d2a30; font-weight: 700; }
 .shoot .poses .toggle:disabled { opacity: .45; }
 .stage { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
